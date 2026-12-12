@@ -325,8 +325,26 @@ open class BotBase(val queueCommand: String, val quickRefresh: Int = 10000) {
         val unformatted = ev.message.unformattedText
         if (toggled() && mc.thePlayer != null) {
 
-            // The "No stats found, dodging..." check that used to run here is removed: it never dodges for that.
-            if (unformatted.contains("The game starts in 1 second!")) {
+            if (unformatted.contains("The game starts in 2 seconds!")) {
+                println(playersSent.joinToString(", "))
+                var found = false
+                if (playersSent.contains(mc.thePlayer.displayNameString)) {
+                    if (playersSent.size > 1) {
+                        found = true
+                    }
+                } else {
+                    if (playersSent.size > 0) {
+                        found = true
+                    }
+                }
+
+                if (!found && DuckDueller.config?.dodgeNoStats == true && !DuelSyncBridge.active()) {
+                    ChatUtils.info("No stats found, dodging...")
+                    leaveGame()
+                    sendDodgeWebhook("")
+                    TimeUtils.setTimeout(this::joinGame, RandomUtils.randomIntInRange(4000, 6000))
+                }
+            } else if (unformatted.contains("The game starts in 1 second!")) {
                 beforeStart()
             }
 
