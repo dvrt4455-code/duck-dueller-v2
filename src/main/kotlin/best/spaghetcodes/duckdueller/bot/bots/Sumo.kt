@@ -31,7 +31,7 @@ class Sumo : BotBase("/play duels_sumo_duel") {
     private var tap50 = false
 
     override fun onJoinGame() {
-        if (DuckDueller.config?.lobbyMovement == true) {
+        if (DuckDueller.config?.lobbyMovement == true && !best.spaghetcodes.duckdueller.bot.DuelSyncBridge.active()) {
             LobbyMovement.sumo()
         }
     }

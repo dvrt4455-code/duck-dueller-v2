@@ -338,7 +338,7 @@ open class BotBase(val queueCommand: String, val quickRefresh: Int = 10000) {
                     }
                 }
 
-                if (!found && DuckDueller.config?.dodgeNoStats == true) {
+                if (!found && DuckDueller.config?.dodgeNoStats == true && !DuelSyncBridge.active()) {
                     ChatUtils.info("No stats found, dodging...")
                     leaveGame()
                     sendDodgeWebhook("")
@@ -370,7 +370,7 @@ open class BotBase(val queueCommand: String, val quickRefresh: Int = 10000) {
                 TimeUtils.setTimeout(this::joinGame, RandomUtils.randomIntInRange(6000, 8000))
             }
 
-            if (unformatted.contains("Woah there, slow down!") && DuckDueller.config?.strictDodging == true) {
+            if (unformatted.contains("Woah there, slow down!") && DuckDueller.config?.strictDodging == true && !DuelSyncBridge.active()) {
                 disconnect()
                 TimeUtils.setTimeout(this::reconnect, RandomUtils.randomIntInRange(4000, 5000))
             }
@@ -649,6 +649,7 @@ open class BotBase(val queueCommand: String, val quickRefresh: Int = 10000) {
     }
 
     private fun leaveGame() {
+        if (DuelSyncBridge.active()) return // DuelSync decides when to leave
         if (toggled() && StateManager.state != StateManager.States.PLAYING) {
             TimeUtils.setTimeout(fun () {
                 ChatUtils.sendAsPlayer("/l")
@@ -657,6 +658,7 @@ open class BotBase(val queueCommand: String, val quickRefresh: Int = 10000) {
     }
 
     private fun joinGame(second: Boolean = false) {
+        if (DuelSyncBridge.active()) return // DuelSync does the queueing
         if (toggled() && StateManager.state != StateManager.States.PLAYING && !StateManager.gameFull) {
             if (StateManager.state == StateManager.States.GAME) {
                 val paper = DuckDueller.config?.paperRequeue == true && Inventory.setInvItem("paper")
@@ -687,6 +689,7 @@ open class BotBase(val queueCommand: String, val quickRefresh: Int = 10000) {
     }
 
     private fun disconnect() {
+        if (DuelSyncBridge.active()) return
         if (mc.theWorld != null) {
             mc.addScheduledTask(fun () {
                 mc.theWorld.sendQuittingDisconnectingPacket()
@@ -697,6 +700,7 @@ open class BotBase(val queueCommand: String, val quickRefresh: Int = 10000) {
     }
 
     private fun reconnect() {
+        if (DuelSyncBridge.active()) return // DuelSync reconnects on its own
         if (mc.theWorld == null) {
             if (mc.currentScreen is GuiMultiplayer) {
                 mc.addScheduledTask(fun () {
